@@ -1,0 +1,348 @@
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<div class=\"alert alert-success\">    \n",
+    "    <h1 style=\"direction: rtl;text-align:center;font-family:B Roya;font-size: 40px;\">هوش مصنوعی</h1>\n",
+    "    <h2 style=\"direction: rtl;text-align:center;font-family:B Roya;font-size: 25px;\">مجید محبی</h2>\n",
+    "    <h3 style=\"direction: rtl;text-align:center;font-family:B Roya;font-size: 20px;\">دانشکده مهندسی برق و کامپیوتر دانشگاه زنجان</h3>\n",
+    "    <h4 style=\"direction: rtl;text-align:center;font-family:B Roya;font-size: 18px;\">بهار 1404</h4>\n",
+    "</div>"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<h4 style=\"charset:utf-8; lang:fa-IR; direction: rtl;text-align:right;font-family:B Roya;font-size: 22px;color:RGB(127,96,0)\">\n",
+    "\n",
+    "<body> \n",
+    "پروژه سوم: طراحی سیستم زمان‌بندی دروس با الگوریتم  Min-Conflicts  \n",
+    "</body> \n",
+    "\n",
+    "</h4>"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<h4 style=\"charset:utf-8; lang:fa-IR; direction: rtl;text-align:right;font-family:B Roya;font-size: 18px;color:RGB(127,96,0)\">\n",
+    "\n",
+    "<body>\n",
+    "نام و نام خانوادگی\n",
+    "<br>\n",
+    "\n",
+    "</body> \n",
+    "\n",
+    "</h4>"
+   ]
+  },
+  {
+   "cell_type": "raw",
+   "metadata": {},
+   "source": []
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<h4 style=\"charset:utf-8; lang:fa-IR; direction: rtl;text-align:right;font-family:B Roya;font-size: 18px;color:RGB(127,96,0)\">\n",
+    "\n",
+    "<body>\n",
+    "شماره دانشجویی\n",
+    "<br>\n",
+    "\n",
+    "</body> \n",
+    "\n",
+    "</h4>"
+   ]
+  },
+  {
+   "cell_type": "raw",
+   "metadata": {},
+   "source": []
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 6,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "import random"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "### متغیرها و دامنه ها "
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 7,
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "['Sat-08-10', 'Sat-10-12', 'Sat-12-14', 'Sat-14-16', 'Sat-16-18', 'Mon-08-10', 'Mon-10-12', 'Mon-12-14', 'Mon-14-16', 'Mon-16-18', 'Wed-08-10', 'Wed-10-12', 'Wed-12-14', 'Wed-14-16', 'Wed-16-18']\n"
+     ]
+    }
+   ],
+   "source": [
+    "# زمان های ممکن\n",
+    "\n",
+    "days = ['Sat', 'Mon', 'Wed']\n",
+    "slots_per_day = ['08-10', '10-12', '12-14', '14-16', '16-18']\n",
+    "time_slots = [f\"{day}-{slot}\" for day in days for slot in slots_per_day]\n",
+    "\n",
+    "print(time_slots)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 8,
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "[{'id': 'Room1', 'capacity': 25}]\n"
+     ]
+    }
+   ],
+   "source": [
+    "# کلاس ها با ظرفیت\n",
+    "\n",
+    "classrooms = [\n",
+    "    {'id': f'Room{i+1}', 'capacity': cap}\n",
+    "    for i, cap in enumerate([25, 30, 35, 40, 50])\n",
+    "]\n",
+    "\n",
+    "print(classrooms[:1])"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 9,
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "[{'id': 'D1', 'available_slots': ['Sat-16-18', 'Wed-14-16', 'Sat-10-12', 'Mon-08-10', 'Sat-14-16', 'Wed-08-10', 'Wed-12-14', 'Wed-10-12', 'Wed-16-18', 'Mon-10-12', 'Mon-14-16']}]\n"
+     ]
+    }
+   ],
+   "source": [
+    "# تولید دروس\n",
+    "\n",
+    "lessons = []\n",
+    "for i in range(20):\n",
+    "    allowed = random.sample(time_slots, k=random.randint(10, 13))\n",
+    "    lessons.append({\n",
+    "        'id': f'D{i+1}',\n",
+    "        'available_slots': allowed\n",
+    "    })\n",
+    "\n",
+    "print(lessons[:1])"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 10,
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "[{'id': 'S1', 'lessons': ['D13', 'D20', 'D14', 'D7']}]\n"
+     ]
+    }
+   ],
+   "source": [
+    "# تولید دانش آموزان و دروس ثبت نامی آن ها\n",
+    "\n",
+    "students = []\n",
+    "all_lessons = [l['id'] for l in lessons]\n",
+    "for i in range(50):\n",
+    "    students.append({\n",
+    "        'id': f'S{i+1}',\n",
+    "        'lessons': random.sample(all_lessons, k=random.randint(3, 6))\n",
+    "    })\n",
+    "    \n",
+    "print(students[:1])"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 11,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# تولید حالت اولیه\n",
+    "\n",
+    "def create_random_schedule():\n",
+    "    schedule = {}\n",
+    "    for lesson in lessons:\n",
+    "        ts = random.choice(lesson['available_slots'])\n",
+    "        room = random.choice(classrooms)['id']\n",
+    "        schedule[lesson['id']] = (ts, room)\n",
+    "    return schedule\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": []
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": []
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": []
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": []
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": []
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": []
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": []
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": []
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": []
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Step 0: Conflicts = 93\n",
+      "Step 1: Conflicts = 93\n",
+      "Step 2: Conflicts = 71\n",
+      "Step 3: Conflicts = 52\n",
+      "Step 4: Conflicts = 48\n",
+      "Step 5: Conflicts = 48\n",
+      "Step 6: Conflicts = 48\n",
+      "Step 7: Conflicts = 48\n",
+      "Step 8: Conflicts = 38\n",
+      "Step 9: Conflicts = 38\n",
+      "Step 10: Conflicts = 38\n",
+      "Step 11: Conflicts = 38\n",
+      "Step 12: Conflicts = 38\n",
+      "Step 13: Conflicts = 30\n",
+      "Step 14: Conflicts = 9\n",
+      "Step 15: Conflicts = 0\n",
+      "\n",
+      " Final Schedule:\n",
+      "D1 → Wed-14-16 → Room3\n",
+      "D2 → Mon-12-14 → Room1\n",
+      "D3 → Sat-12-14 → Room1\n",
+      "D4 → Mon-12-14 → Room1\n",
+      "D5 → Mon-16-18 → Room1\n",
+      "D6 → Sat-14-16 → Room1\n",
+      "D7 → Wed-10-12 → Room1\n",
+      "D8 → Sat-14-16 → Room1\n",
+      "D9 → Mon-10-12 → Room3\n",
+      "D10 → Wed-08-10 → Room1\n",
+      "D11 → Mon-14-16 → Room1\n",
+      "D12 → Sat-10-12 → Room2\n",
+      "D13 → Wed-12-14 → Room3\n",
+      "D14 → Wed-12-14 → Room3\n",
+      "D15 → Sat-12-14 → Room3\n",
+      "D16 → Wed-08-10 → Room1\n",
+      "D17 → Sat-16-18 → Room1\n",
+      "D18 → Mon-08-10 → Room1\n",
+      "D19 → Wed-16-18 → Room1\n",
+      "D20 → Sat-08-10 → Room3\n"
+     ]
+    }
+   ],
+   "source": [
+    "# نمونه اجرا"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": []
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3 (ipykernel)",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.10.12"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 2
+}
